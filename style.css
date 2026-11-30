@@ -21,7 +21,7 @@ header p {
     letter-spacing: 2px;
 }
 
-h1 {
+header h2 {
     margin: 12px 0 0;
     font-size: clamp(48px, 8vw, 80px);
 }
@@ -36,13 +36,14 @@ section {
     padding: 36px 0;
 }
 
-h2 {
+h3 {
     margin: 0 0 20px;
     font-size: 24px;
 }
 
 .chart {
     min-height: 420px;
+    padding: 1rem;
     border: 1px solid #dce5de;
     border-radius: 12px;
     background: #fff;
@@ -62,19 +63,19 @@ h2 {
     }
 }
 
-.price-scatterplot {
+.chart1 {
   max-width: 960px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  margin: 1rem auto;
+  padding: 0;
   color: #17243a;
   font-family: system-ui, sans-serif;
 }
 
-.price-scatterplot h1 {
+.chart1 h1 {
   margin-bottom: 0.5rem;
 }
 
-.price-scatterplot p {
+.chart1 p {
   margin-top: 0;
 }
 
@@ -131,40 +132,39 @@ h2 {
   border-radius: 50%;
 }
 
-#scatterplot-status {
+#chart1-status {
   margin-bottom: 0;
   color: #48566a;
   font-size: 0.9rem;
 }
 
-#scatterplot {
+#chart1 {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.scatterplot-axis {
+.chart1-axis {
   color: #48566a;
   font-family: inherit;
   font-size: 12px;
 }
 
-.scatterplot-grid line {
+.chart1-grid line {
   stroke: #e2e8f0;
 }
 
-.scatterplot-grid .domain {
+.chart1-grid .domain {
   display: none;
 }
 
-.scatterplot-axis-label {
+.chart1-axis-label {
   fill: #17243a;
   font-size: 15px;
   text-anchor: middle;
 }
 
 .game-dot {
-  r: 2.5px;
   fill-opacity: 1.95;
   cursor: pointer;
 }
@@ -176,7 +176,7 @@ h2 {
   stroke-width: 1.25px;
 }
 
-.scatterplot-tooltip {
+.chart1-tooltip {
   position: fixed;
   z-index: 10;
   box-sizing: border-box;
@@ -191,7 +191,7 @@ h2 {
   pointer-events: none;
 }
 
-.scatterplot-tooltip strong {
+.chart1-tooltip strong {
   display: block;
   margin-bottom: 0.25rem;
 }

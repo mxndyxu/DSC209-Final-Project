@@ -1,6 +1,6 @@
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
-// Keep this CSV in the same folder as scatterplot.js.
+// Keep this CSV in the same folder as chart1.js.
 const csvUrl = new URL("./steam_games_2026.csv", import.meta.url);
 
 const columns = {
@@ -26,11 +26,11 @@ const margin = { top: 24, right: 34, bottom: 64, left: 76 };
 const plotWidth = width - margin.left - margin.right;
 const plotHeight = height - margin.top - margin.bottom;
 
-const svg = d3.select("#scatterplot");
-const legend = d3.select("#genre-legend");
-const zoomControls = d3.select("#price-zoom");
-const status = d3.select("#scatterplot-status");
-const tooltip = d3.select("#scatterplot-tooltip");
+const svg = d3.select("#chart1");
+const legend = d3.select("#chart1-genre-legend");
+const zoomControls = d3.select("#chart1-price-zoom");
+const status = d3.select("#chart1-status");
+const tooltip = d3.select("#chart1-tooltip");
 
 const formatPrice = d3.format("$,.2f");
 const formatScore = d3.format(".1%");
@@ -85,19 +85,19 @@ function showTooltip(event, game) {
   hideTooltip();
   activeDot = d3.select(event.currentTarget).classed("is-active", true);
 
-  tooltip.select("#tooltip-name").text(game.name);
-  tooltip.select("#tooltip-genre").text(`Genre: ${game.genre}`);
-  tooltip.select("#tooltip-price").text(
+  tooltip.select("#chart1-tooltip-name").text(game.name);
+  tooltip.select("#chart1-tooltip-genre").text(`Genre: ${game.genre}`);
+  tooltip.select("#chart1-tooltip-price").text(
     `Price: ${game.price === 0 ? "Free" : formatPrice(game.price)}`
   );
-  tooltip.select("#tooltip-score").text(`Positive reviews: ${formatScore(game.score)}`);
-  tooltip.select("#tooltip-reviews").text(`Total reviews: ${formatCount(game.reviews)}`);
+  tooltip.select("#chart1-tooltip-score").text(`Positive reviews: ${formatScore(game.score)}`);
+  tooltip.select("#chart1-tooltip-reviews").text(`Total reviews: ${formatCount(game.reviews)}`);
 
   tooltip.property("hidden", false);
   moveTooltip(event);
 }
 
-async function drawScatterplot() {
+async function drawChart1() {
   const rows = await d3.csv(csvUrl.href);
   const missingColumns = Object.values(columns)
     .filter(column => !rows.columns.includes(column));
@@ -138,25 +138,25 @@ async function drawScatterplot() {
     .attr("transform", `translate(${margin.left}, ${margin.top})`);
 
   plot.append("g")
-    .attr("class", "scatterplot-grid")
+    .attr("class", "chart1-grid")
     .call(d3.axisLeft(y).ticks(5).tickSize(-plotWidth).tickFormat(() => ""));
 
   const xAxis = plot.append("g")
-    .attr("class", "scatterplot-axis")
+    .attr("class", "chart1-axis")
     .attr("transform", `translate(0, ${plotHeight})`);
 
   plot.append("g")
-    .attr("class", "scatterplot-axis")
+    .attr("class", "chart1-axis")
     .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(".0%")));
 
   plot.append("text")
-    .attr("class", "scatterplot-axis-label")
+    .attr("class", "chart1-axis-label")
     .attr("x", plotWidth / 2)
     .attr("y", plotHeight + 48)
     .text("Price (USD)");
 
   plot.append("text")
-    .attr("class", "scatterplot-axis-label")
+    .attr("class", "chart1-axis-label")
     .attr("transform", `translate(-54, ${plotHeight / 2}) rotate(-90)`)
     .text("Positive reviews (%)");
 
@@ -219,8 +219,19 @@ async function drawScatterplot() {
 
     dots.selectAll("circle")
       .data(visibleGames, game => game.id)
-      .join("circle")
-      .attr("class", "game-dot")
+      .join(
+        enter => enter
+          .append("circle")
+          .attr("class", "game-dot")
+          .attr("r", 0)
+          .call(selection => selection
+            .transition()
+            .duration(500)
+            .attr("r", 2.5)
+          ),
+        update => update,
+        exit => exit.remove()
+      )
       .attr("cx", game => x(game.price))
       .attr("cy", game => y(game.score))
       .attr("fill", game => genreColor(game.genre))
@@ -255,6 +266,6 @@ async function drawScatterplot() {
   update();
 }
 
-drawScatterplot().catch(error => {
+drawChart1().catch(error => {
   status.text(`Could not load the chart. ${error.message}`);
 });

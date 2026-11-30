@@ -5,51 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DSC209 Final Project</title>
     <link rel="stylesheet" href="./style.css">
-    <script type="module" src="./scatterplot.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <script type="module" src="./chart1.js"></script>
+    <script type="module" src="./chart2.js"></script>
+    <script type="module" src="./chart3.js"></script>
 </head>
 <body>
     <header>
         <p>DSC 209 · FINAL PROJECT</p>
-        <h1>Are More Expensive Games Rated More Highly?</h1>
+        <h2>Are More Expensive Games Rated More Highly?</h2>
         <p>Wending He, Sergio Iribe, Mandy Xu, Jason Yu</p>
     </header>
 
     <main>
         <section>  
-            <h2>Steam Game Prices vs. Review Scores</h2>
+            <h3 id="chart1-title">Steam Game Prices vs. Review Scores</h3>
             <div class="chart">
-                <main class="price-scatterplot">
+                <main class="chart1">
                     <p>Pick a genre to filter or a price range to zoom in. Hover over or tap a game for details.</p>
 
-                    <div id="genre-legend" class="chart-controls"
+                    <div id="chart1-genre-legend" class="chart-controls"
                         role="group" aria-label="Filter by primary genre"></div>
 
-                    <div id="price-zoom" class="chart-controls"
+                    <div id="chart1-price-zoom" class="chart-controls"
                         role="group" aria-label="Zoom to a price range"></div>
 
-                    <p id="scatterplot-status" role="status">Loading games…</p>
+                    <p id="chart1-status" role="status">Loading games…</p>
 
-                    <svg id="scatterplot" viewBox="0 0 800 480"
-                        role="img" aria-labelledby="scatterplot-title">
+                    <svg id="chart1" viewBox="0 0 800 480"
+                        role="img" aria-labelledby="chart1-title">
                     </svg>
 
-                    <div id="scatterplot-tooltip" class="scatterplot-tooltip" hidden>
-                    <strong id="tooltip-name"></strong>
-                    <div id="tooltip-genre"></div>
-                    <div id="tooltip-price"></div>
-                    <div id="tooltip-score"></div>
-                    <div id="tooltip-reviews"></div>
+                    <div id="chart1-tooltip" class="chart1-tooltip" hidden>
+                    <strong id="chart1-tooltip-name"></strong>
+                    <div id="chart1-tooltip-genre"></div>
+                    <div id="chart1-tooltip-price"></div>
+                    <div id="chart1-tooltip-score"></div>
+                    <div id="chart1-tooltip-reviews"></div>
                     </div>
                 </main>
             </div>
         </section>
         <section>
-            <h2>Chart 2</h2>
-            <div class="chart"></div>
+            <h3 id="chart2-title"></h3>
+            <div class="chart" id="chart2"></div>
         </section>
         <section>
-            <h2>Chart 3</h2>
-            <div class="chart"></div>
+            <h3 id="chart3-title"></h3>
+            <div class="chart" id="chart3"></div>
         </section>
     </main>
 </body>
