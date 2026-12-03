@@ -1,271 +1,272 @@
-import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+(function () {
+  const DATA_URL = "./steam_games_2026.csv";
+  const CONTAINER_ID = "#chart1";
 
-// Keep this CSV in the same folder as chart1.js.
-const csvUrl = new URL("./steam_games_2026.csv", import.meta.url);
+  const container = d3.select(CONTAINER_ID);
+  if (container.empty()) return;
 
-const columns = {
-  name: "Name",
-  price: "Price_USD",
-  score: "Review_Score_Pct",
-  reviews: "Total_Reviews",
-  genre: "Primary_Genre",
-};
+  container.html("");
+  const wrapper = container
+    .append("div")
+    .style("font-family", "system-ui, -apple-system, sans-serif")
+    .style("max-width", "860px")
+    .style("margin", "1rem auto")
+    .style("position", "relative");
 
-const allPrices = { label: "All prices", min: 0, max: Infinity };
-const priceRanges = [
-  allPrices,
-  { label: "$0–$20", min: 0, max: 20 },
-  { label: "$20–$40", min: 20, max: 40 },
-  { label: "$40–$60", min: 40, max: 60 },
-  { label: "$60+", min: 60, max: Infinity },
-];
+  const header = wrapper
+    .append("div")
+    .style("display", "flex")
+    .style("justify-content", "space-between")
+    .style("align-items", "center")
+    .style("flex-wrap", "wrap")
+    .style("gap", "10px")
+    .style("margin-bottom", "12px");
 
-const width = 800;
-const height = 480;
-const margin = { top: 24, right: 34, bottom: 64, left: 76 };
-const plotWidth = width - margin.left - margin.right;
-const plotHeight = height - margin.top - margin.bottom;
+  const titleEl = d3.select("#chart1-title");
+  const btnGroup = header
+    .append("div")
+    .style("display", "flex")
+    .style("gap", "8px");
 
-const svg = d3.select("#chart1");
-const legend = d3.select("#chart1-genre-legend");
-const zoomControls = d3.select("#chart1-price-zoom");
-const status = d3.select("#chart1-status");
-const tooltip = d3.select("#chart1-tooltip");
-
-const formatPrice = d3.format("$,.2f");
-const formatScore = d3.format(".1%");
-const formatCount = d3.format(",d");
-
-let activeDot = null;
-
-function parseNumber(value) {
-  const cleaned = value?.trim().replace(/[$,]/g, "");
-  return cleaned ? Number(cleaned) : NaN;
-}
-
-function parseGame(row, index) {
-  const name = row[columns.name]?.trim();
-  const price = parseNumber(row[columns.price]);
-  const scorePercent = parseNumber(row[columns.score]);
-  const reviews = parseNumber(row[columns.reviews]);
-  const genre = row[columns.genre]?.trim() || "Unknown";
-
-  if (
-    !name ||
-    !Number.isFinite(price) || price < 0 ||
-    !Number.isFinite(scorePercent) || scorePercent < 0 || scorePercent > 100 ||
-    !Number.isFinite(reviews) || reviews <= 0
-  ) {
-    return null;
-  }
-
-  return { id: index, name, price, score: scorePercent / 100, reviews, genre };
-}
-
-function moveTooltip(event) {
-  const { offsetWidth, offsetHeight } = tooltip.node();
-  const left = Math.min(event.clientX + 12, window.innerWidth - offsetWidth - 8);
-  const top = Math.min(event.clientY + 12, window.innerHeight - offsetHeight - 8);
-
-  tooltip
-    .style("left", `${Math.max(8, left)}px`)
-    .style("top", `${Math.max(8, top)}px`);
-}
-
-function hideTooltip() {
-  tooltip.property("hidden", true);
-
-  if (activeDot) {
-    activeDot.classed("is-active", false);
-    activeDot = null;
-  }
-}
-
-function showTooltip(event, game) {
-  hideTooltip();
-  activeDot = d3.select(event.currentTarget).classed("is-active", true);
-
-  tooltip.select("#chart1-tooltip-name").text(game.name);
-  tooltip.select("#chart1-tooltip-genre").text(`Genre: ${game.genre}`);
-  tooltip.select("#chart1-tooltip-price").text(
-    `Price: ${game.price === 0 ? "Free" : formatPrice(game.price)}`
-  );
-  tooltip.select("#chart1-tooltip-score").text(`Positive reviews: ${formatScore(game.score)}`);
-  tooltip.select("#chart1-tooltip-reviews").text(`Total reviews: ${formatCount(game.reviews)}`);
-
-  tooltip.property("hidden", false);
-  moveTooltip(event);
-}
-
-async function drawChart1() {
-  const rows = await d3.csv(csvUrl.href);
-  const missingColumns = Object.values(columns)
-    .filter(column => !rows.columns.includes(column));
-
-  if (missingColumns.length) {
-    throw new Error(`Missing CSV columns: ${missingColumns.join(", ")}.`);
-  }
-
-  const games = rows.map(parseGame).filter(game => game !== null);
-
-  if (games.length === 0) {
-    throw new Error("No games with a valid price and at least one review.");
-  }
-
-  const genres = Array.from(new Set(games.map(game => game.genre)))
-    .sort(d3.ascending);
-
-  const palette = genres.length <= d3.schemeTableau10.length
-    ? d3.schemeTableau10
-    : genres.map((_, index) => d3.interpolateRainbow(index / genres.length));
-
-  const genreColor = d3.scaleOrdinal()
-    .domain(genres)
-    .range(palette);
-
-  const x = d3.scaleLinear()
-    .domain([0, d3.max(games, game => game.price) || 1])
-    .nice()
-    .range([0, plotWidth]);
-
-  const fullPriceDomain = x.domain();
-
-  const y = d3.scaleLinear()
-    .domain([0, 1])
-    .range([plotHeight, 0]);
-
-  const plot = svg.append("g")
-    .attr("transform", `translate(${margin.left}, ${margin.top})`);
-
-  plot.append("g")
-    .attr("class", "chart1-grid")
-    .call(d3.axisLeft(y).ticks(5).tickSize(-plotWidth).tickFormat(() => ""));
-
-  const xAxis = plot.append("g")
-    .attr("class", "chart1-axis")
-    .attr("transform", `translate(0, ${plotHeight})`);
-
-  plot.append("g")
-    .attr("class", "chart1-axis")
-    .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(".0%")));
-
-  plot.append("text")
-    .attr("class", "chart1-axis-label")
-    .attr("x", plotWidth / 2)
-    .attr("y", plotHeight + 48)
-    .text("Price (USD)");
-
-  plot.append("text")
-    .attr("class", "chart1-axis-label")
-    .attr("transform", `translate(-54, ${plotHeight / 2}) rotate(-90)`)
-    .text("Positive reviews (%)");
-
-  const dots = plot.append("g");
-  let selectedGenre = null;
-  let selectedPriceRange = allPrices;
-
-  const genreButtons = legend.selectAll("button")
-    .data(genres)
-    .join("button")
-    .attr("type", "button")
-    .attr("class", "chart-button")
-    .on("click", (_event, genre) => {
-      selectedGenre = selectedGenre === genre ? null : genre;
-      update();
-    });
-
-  genreButtons.append("span")
-    .attr("class", "genre-swatch")
-    .attr("aria-hidden", "true")
-    .style("background-color", genre => genreColor(genre));
-
-  genreButtons.append("span").text(genre => genre);
-
-  const priceButtons = zoomControls.selectAll("button")
-    .data(priceRanges)
-    .join("button")
-    .attr("type", "button")
-    .attr("class", "chart-button")
-    .text(range => range.label)
-    .on("click", (_event, range) => {
-      selectedPriceRange = range;
-      update();
-    });
-
-  function update() {
-    hideTooltip();
-
-    const { min, max } = selectedPriceRange;
-
-    if (selectedPriceRange === allPrices) {
-      x.domain(fullPriceDomain);
-    } else {
-      const axisMax = Number.isFinite(max) ? max : Math.max(70, fullPriceDomain[1]);
-      x.domain([min, axisMax]);
+  const metrics = {
+    highRate: {
+      label: "≥ 90% Hit Rate (%)",
+      title: "Share of Highly Rated Games (≥ 90% Score) by Price Tier",
+      yLabel: "Games Scoring ≥ 90% (%)",
+      yMax: 60,
+      baseColor: "#93c5fd",
+      highlightColor: "#1d4ed8",
+      btnColor: "#1d4ed8",
+      peakTiers: ["$10 < P ≤ $20"],
+      formatVal: (d) => `${d.highRate.toFixed(1)}%`
+    },
+    median: {
+      label: "Median Review Score (%)",
+      title: "Median Player Review Score by Price Tier",
+      yLabel: "Median Review Score (%)",
+      yMax: 100,
+      baseColor: "#99f6e4",
+      highlightColor: "#0f766e",
+      btnColor: "#0f766e",
+      peakTiers: ["$0 < P ≤ $10", "$10 < P ≤ $20"],
+      formatVal: (d) => `${d.median.toFixed(0)}%`
     }
+  };
 
-    xAxis.call(d3.axisBottom(x).ticks(5).tickFormat(d3.format("$~f")));
+  let currentMetric = "highRate";
 
-    const visibleGames = games.filter(game => {
-      const matchesGenre = selectedGenre === null || game.genre === selectedGenre;
-      return matchesGenre && game.price >= min && game.price < max;
+  const margin = { top: 28, right: 24, bottom: 58, left: 60 };
+  const width = 820 - margin.left - margin.right;
+  const height = 400 - margin.top - margin.bottom;
+
+  const svg = wrapper
+    .append("svg")
+    .attr("viewBox", `0 0 ${width + margin.left + margin.right} ${height + margin.top + margin.bottom}`)
+    .style("width", "100%")
+    .style("height", "auto")
+    .style("overflow", "visible");
+
+  const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+
+  const tooltip = wrapper
+    .append("div")
+    .style("position", "absolute")
+    .style("pointer-events", "none")
+    .style("opacity", 0)
+    .style("background", "rgba(15, 23, 42, 0.94)")
+    .style("color", "#f8fafc")
+    .style("padding", "10px 14px")
+    .style("border-radius", "8px")
+    .style("font-size", "13px")
+    .style("line-height", "1.5")
+    .style("box-shadow", "0 6px 18px rgba(0,0,0,0.2)")
+    .style("z-index", "10");
+
+  const tiersOrder = [
+    "Free",
+    "$0 < P ≤ $10",
+    "$10 < P ≤ $20",
+    "$20 < P ≤ $40",
+    "P > $40"
+  ];
+
+  function getTier(p) {
+    if (p === 0) return "Free";
+    if (p <= 10) return "$0 < P ≤ $10";
+    if (p <= 20) return "$10 < P ≤ $20";
+    if (p <= 40) return "$20 < P ≤ $40";
+    return "P > $40";
+  }
+
+  d3.csv(DATA_URL, (d) => ({
+    name: d.Name,
+    price: +d.Price_USD,
+    score: +d.Review_Score_Pct,
+    reviews: +d.Total_Reviews
+  })).then((raw) => {
+    const clean = raw.filter((d) => d.reviews > 0);
+
+    const summary = tiersOrder.map((tier) => {
+      const subset = clean.filter((d) => getTier(d.price) === tier);
+      const scores = subset.map((d) => d.score).sort(d3.ascending);
+      const highCount = subset.filter((d) => d.score >= 90).length;
+      const topGame = subset
+        .slice()
+        .sort((a, b) => d3.descending(a.score, b.score) || d3.descending(a.reviews, b.reviews))[0];
+
+      return {
+        tier,
+        count: subset.length,
+        highCount,
+        highRate: (highCount / subset.length) * 100,
+        median: d3.median(scores),
+        mean: d3.mean(scores),
+        topGame: topGame ? `${topGame.name} (${topGame.score}%)` : "N/A"
+      };
     });
 
-    genreButtons
-      .attr("aria-pressed", genre => String(genre === selectedGenre))
-      .classed("is-muted", genre => selectedGenre !== null && genre !== selectedGenre);
+    const x = d3.scaleBand().domain(tiersOrder).range([0, width]).padding(0.34);
+    const y = d3.scaleLinear().range([height, 0]);
 
-    priceButtons.attr("aria-pressed", range => String(range === selectedPriceRange));
 
-    dots.selectAll("circle")
-      .data(visibleGames, game => game.id)
-      .join(
-        enter => enter
-          .append("circle")
-          .attr("class", "game-dot")
-          .attr("r", 0)
-          .call(selection => selection
-            .transition()
-            .duration(500)
-            .attr("r", 2.5)
-          ),
-        update => update,
-        exit => exit.remove()
-      )
-      .attr("cx", game => x(game.price))
-      .attr("cy", game => y(game.score))
-      .attr("fill", game => genreColor(game.genre))
-      .on("pointerenter", (event, game) => {
-        if (event.pointerType !== "touch") showTooltip(event, game);
-      })
-      .on("pointermove", event => {
-        if (event.pointerType !== "touch" && activeDot) moveTooltip(event);
-      })
-      .on("pointerleave", event => {
-        if (event.pointerType !== "touch") hideTooltip();
-      })
-      .on("click", (event, game) => {
-        event.stopPropagation();
-        showTooltip(event, game);
+    const gridG = g.append("g").attr("class", "grid");
+
+    const xAxisG = g
+      .append("g")
+      .attr("transform", `translate(0,${height})`)
+      .call(d3.axisBottom(x));
+
+    xAxisG
+      .selectAll("text")
+      .style("font-size", "12px")
+      .style("fill", "#334155");
+
+    g.selectAll(".n-label")
+      .data(summary)
+      .enter()
+      .append("text")
+      .attr("class", "n-label")
+      .attr("x", (d) => x(d.tier) + x.bandwidth() / 2)
+      .attr("y", height + 36)
+      .attr("text-anchor", "middle")
+      .style("font-size", "11px")
+      .style("fill", "#64748b")
+      .text((d) => `n = ${d.count}`);
+
+    const yAxisG = g.append("g");
+
+    const yLabelEl = g
+      .append("text")
+      .attr("transform", "rotate(-90)")
+      .attr("x", -height / 2)
+      .attr("y", -44)
+      .attr("text-anchor", "middle")
+      .style("font-size", "12px")
+      .style("fill", "#475569");
+
+    const buttons = btnGroup
+      .selectAll("button")
+      .data(Object.keys(metrics))
+      .enter()
+      .append("button")
+      .text((k) => metrics[k].label)
+      .style("padding", "6px 12px")
+      .style("border-radius", "6px")
+      .style("border", "1px solid #cbd5e1")
+      .style("cursor", "pointer")
+      .style("font-size", "12.5px")
+      .style("font-weight", "600")
+      .on("click", (_, k) => {
+        currentMetric = k;
+        update();
       });
 
-    const genreLabel = selectedGenre ?? "All genres";
-    const visibleCount = formatCount(visibleGames.length);
-    const totalCount = formatCount(games.length);
+    const bars = g
+      .selectAll(".bar")
+      .data(summary)
+      .enter()
+      .append("rect")
+      .attr("class", "bar")
+      .attr("x", (d) => x(d.tier))
+      .attr("width", x.bandwidth())
+      .attr("rx", 5)
+      .attr("y", height)
+      .attr("height", 0)
+      .style("cursor", "pointer");
 
-    status.text(
-      `${genreLabel} · ${selectedPriceRange.label} · ${visibleCount} of ${totalCount} games shown`
-    );
-  }
+    const valLabels = g
+      .selectAll(".val-label")
+      .data(summary)
+      .enter()
+      .append("text")
+      .attr("class", "val-label")
+      .attr("x", (d) => x(d.tier) + x.bandwidth() / 2)
+      .attr("text-anchor", "middle")
+      .style("font-size", "12.5px")
+      .style("font-weight", "700")
+      .style("fill", "#1e293b");
 
-  document.addEventListener("click", hideTooltip);
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") hideTooltip();
+    bars
+      .on("mouseover", function (event, d) {
+        bars.transition().duration(150).style("opacity", (b) => (b.tier === d.tier ? 1 : 0.35));
+        tooltip
+          .style("opacity", 1)
+          .html(`
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${d.tier}</div>
+            <div>Games: <b>${d.count}</b></div>
+            <div>Median Score: <b>${d.median.toFixed(1)}%</b> (Mean: ${d.mean.toFixed(1)}%)</div>
+            <div>≥ 90% Rated: <b>${d.highRate.toFixed(1)}%</b> (${d.highCount}/${d.count})</div>
+            <div style="margin-top:4px;color:#93c5fd;">Top Rated: ${d.topGame}</div>
+          `);
+      })
+      .on("mousemove", function (event) {
+        const [mx, my] = d3.pointer(event, wrapper.node());
+        tooltip.style("left", `${Math.min(mx + 14, 580)}px`).style("top", `${Math.max(my - 20, 10)}px`);
+      })
+      .on("mouseout", function () {
+        bars.transition().duration(150).style("opacity", 1);
+        tooltip.style("opacity", 0);
+      });
+
+    function update() {
+      const cfg = metrics[currentMetric];
+      titleEl.text(cfg.title);
+      yLabelEl.text(cfg.yLabel);
+
+      buttons
+        .style("background", (k) => (k === currentMetric ? cfg.btnColor : "#ffffff"))
+        .style("color", (k) => (k === currentMetric ? "#ffffff" : "#334155"))
+        .style("border-color", (k) => (k === currentMetric ? cfg.btnColor : "#cbd5e1"));
+
+      y.domain([0, cfg.yMax]);
+
+      yAxisG.transition().duration(500).call(d3.axisLeft(y).ticks(5).tickFormat((d) => `${d}%`));
+
+      // Skip the 0% tick so the dashed grid does not overlap the solid x-axis line
+      const gridTicks = y.ticks(5).filter((t) => t > 0);
+      gridG
+        .transition()
+        .duration(500)
+        .call(d3.axisLeft(y).tickValues(gridTicks).tickSize(-width).tickFormat(""))
+        .selectAll("line")
+        .style("stroke", "#e2e8f0")
+        .style("stroke-dasharray", "3,3");
+      gridG.select(".domain").remove();
+
+      bars
+        .transition()
+        .duration(550)
+        .attr("y", (d) => y(d[currentMetric]))
+        .attr("height", (d) => height - y(d[currentMetric]))
+        .attr("fill", (d) => (cfg.peakTiers.includes(d.tier) ? cfg.highlightColor : cfg.baseColor));
+
+      valLabels
+        .transition()
+        .duration(550)
+        .attr("y", (d) => y(d[currentMetric]) - 8)
+        .text((d) => cfg.formatVal(d));
+    }
+
+    update();
   });
-
-  update();
-}
-
-drawChart1().catch(error => {
-  status.text(`Could not load the chart. ${error.message}`);
-});
+})();

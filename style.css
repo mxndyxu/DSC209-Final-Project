@@ -63,7 +63,7 @@ h3 {
     }
 }
 
-.chart1 {
+.scatterplot {
   max-width: 960px;
   margin: 1rem auto;
   padding: 0;
@@ -71,11 +71,11 @@ h3 {
   font-family: system-ui, sans-serif;
 }
 
-.chart1 h1 {
+.scatterplot h1 {
   margin-bottom: 0.5rem;
 }
 
-.chart1 p {
+.scatterplot p {
   margin-top: 0;
 }
 
@@ -132,33 +132,33 @@ h3 {
   border-radius: 50%;
 }
 
-#chart1-status {
+#scatterplot-status {
   margin-bottom: 0;
   color: #48566a;
   font-size: 0.9rem;
 }
 
-#chart1 {
+#scatterplot {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.chart1-axis {
+.scatterplot-axis {
   color: #48566a;
   font-family: inherit;
   font-size: 12px;
 }
 
-.chart1-grid line {
+.scatterplot-grid line {
   stroke: #e2e8f0;
 }
 
-.chart1-grid .domain {
+.scatterplot-grid .domain {
   display: none;
 }
 
-.chart1-axis-label {
+.scatterplot-axis-label {
   fill: #17243a;
   font-size: 15px;
   text-anchor: middle;
@@ -176,7 +176,7 @@ h3 {
   stroke-width: 1.25px;
 }
 
-.chart1-tooltip {
+.scatterplot-tooltip {
   position: fixed;
   z-index: 10;
   box-sizing: border-box;
@@ -191,7 +191,121 @@ h3 {
   pointer-events: none;
 }
 
-.chart1-tooltip strong {
+.scatterplot-tooltip strong {
   display: block;
   margin-bottom: 0.25rem;
+}
+
+.scatterplot-story {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-top: 1px solid #dce5de;
+  border-radius: 10px;
+  background: #f4f8f5;
+}
+
+.story-eyebrow,
+.finding-label {
+  color: #47745e;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.story-eyebrow {
+  margin: 0 0 0.6rem;
+}
+
+.scatterplot-story h4 {
+  margin: 0;
+  color: #20382d;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.story-intro {
+  max-width: 42rem;
+  margin: 0.65rem 0 1.2rem;
+  color: #53645a;
+  line-height: 1.6;
+}
+
+.story-findings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.story-finding {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+  border: 1px solid #e0e9e2;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.finding-label {
+  margin: 0 0 0.45rem;
+  font-size: 0.62rem;
+}
+
+.story-finding > p:not(.finding-label) {
+  margin: 0;
+  color: #53645a;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.story-finding strong {
+  color: #20382d;
+  font-size: 1.05em;
+}
+
+.story-button {
+  margin-top: auto;
+  padding: 0.9rem 0 0;
+  border: 0;
+  background: transparent;
+  color: #276a54;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.story-button:hover {
+  color: #174a38;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.story-button:focus-visible {
+  outline: 2px solid #276a54;
+  outline-offset: 3px;
+}
+
+.story-button[aria-pressed="true"] {
+  color: #174a38;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.story-note {
+  margin: 1rem 0 0;
+  color: #65756b;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+  .story-findings {
+    grid-template-columns: 1fr;
+  }
+
+  .story-finding {
+    padding: 1rem 1.1rem;
+  }
 }

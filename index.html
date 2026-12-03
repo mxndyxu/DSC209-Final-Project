@@ -8,7 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
     <script type="module" src="./chart1.js"></script>
     <script type="module" src="./chart2.js"></script>
-    <script type="module" src="./chart3.js"></script>
+    <script type="module" src="./scatterplot.js"></script>
 </head>
 <body>
     <header>
@@ -18,42 +18,69 @@
     </header>
 
     <main>
-        <section>  
-            <h3 id="chart1-title">Steam Game Prices vs. Review Scores</h3>
-            <div class="chart">
-                <main class="chart1">
-                    <p>Pick a genre to filter or a price range to zoom in. Hover over or tap a game for details.</p>
-
-                    <div id="chart1-genre-legend" class="chart-controls"
-                        role="group" aria-label="Filter by primary genre"></div>
-
-                    <div id="chart1-price-zoom" class="chart-controls"
-                        role="group" aria-label="Zoom to a price range"></div>
-
-                    <p id="chart1-status" role="status">Loading games…</p>
-
-                    <svg id="chart1" viewBox="0 0 800 480"
-                        role="img" aria-labelledby="chart1-title">
-                    </svg>
-
-                    <div id="chart1-tooltip" class="chart1-tooltip" hidden>
-                    <strong id="chart1-tooltip-name"></strong>
-                    <div id="chart1-tooltip-genre"></div>
-                    <div id="chart1-tooltip-price"></div>
-                    <div id="chart1-tooltip-score"></div>
-                    <div id="chart1-tooltip-reviews"></div>
-                    </div>
-                </main>
-            </div>
+        <section>
+            <h3 id="chart1-title"></h3>
+            <div class="chart" id="chart1"></div>
         </section>
         <section>
             <h3 id="chart2-title"></h3>
             <div class="chart" id="chart2"></div>
         </section>
-        <section>
-            <h3 id="chart3-title"></h3>
-            <div class="chart" id="chart3"></div>
+        <section>  
+
+            <h3 id="scatterplot-title">Steam Game Prices vs. Review Scores</h3>
+            <div class="chart">
+                <main class="scatterplot">
+                    <p>Pick a genre to filter or a price range to zoom in. Hover over or tap a game for details.</p>
+
+
+                    <div id="scatterplot-genre-legend" class="chart-controls"
+                        role="group" aria-label="Filter by primary genre"></div>
+
+                    <div id="scatterplot-price-zoom" class="chart-controls"
+                        role="group" aria-label="Zoom to a price range"></div>
+
+                    <p id="scatterplot-status" role="status">Loading games…</p>
+
+                    <svg id="scatterplot" viewBox="0 0 800 480"
+                        role="img" aria-labelledby="scatterplot-title">
+                    </svg>
+
+                    <div id="scatterplot-tooltip" class="scatterplot-tooltip" hidden>
+                    <strong id="scatterplot-tooltip-name"></strong>
+                    <div id="scatterplot-tooltip-genre"></div>
+                    <div id="scatterplot-tooltip-price"></div>
+                    <div id="scatterplot-tooltip-score"></div>
+                    <div id="scatterplot-tooltip-reviews"></div>
+                    </div>
+                </main>
+            </div>
         </section>
+        <aside class="scatterplot-story" aria-labelledby="scatterplot-story-title">
+            <p class="story-eyebrow">THE PRICE-RATING PARADOX</p>
+            <h4 id="scatterplot-story-title">Higher prices don’t buy better reviews on Steam.</h4>
+            <p class="story-intro">The sweet spot is among paid games under $20. Above $40, ratings fall—and free-to-play games sit lowest of all.</p>
+
+            <div class="story-findings">
+                <article class="story-finding">
+                    <p class="finding-label">THE SWEET SPOT</p>
+                    <p><strong>88%</strong> median score for paid games up to $20. In the $10–$20 tier, <strong>46.1%</strong> score 90% or higher.</p>
+                    <button class="story-button" type="button" data-scatterplot-focus="sweetSpot">Explore paid games up to $20 <span aria-hidden="true">↗</span></button>
+                </article>
+                <article class="story-finding">
+                    <p class="finding-label">THE PRICE PENALTY</p>
+                    <p>Above $40, the median drops to <strong>83%</strong>, and just <strong>24.2%</strong> reach 90%.</p>
+                    <button class="story-button" type="button" data-scatterplot-focus="over40">Explore games above $40 <span aria-hidden="true">↗</span></button>
+                </article>
+                <article class="story-finding">
+                    <p class="finding-label">FREE-TO-PLAY</p>
+                    <p>A <strong>72%</strong> median score; only <strong>7.7%</strong> reach 90%. These games make up <strong id="scatterplot-free-review-share">14.5%</strong> of review volume.</p>
+                    <button class="story-button" type="button" data-scatterplot-focus="free">Explore free games <span aria-hidden="true">↗</span></button>
+                </article>
+            </div>
+
+            <p class="story-note">The same pattern varies by genre: Racing and Simulation tend to trail lower-priced Indie and Casual games. Use the genre filters in the chart above to compare them.</p>
+        </aside>
     </main>
 </body>
 </html>
